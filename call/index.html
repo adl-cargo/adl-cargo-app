@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6sW1qQA7WaP1sLezhrXxpEM5F6jqJWoQQZNqZguCTNw='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8rI91qgZt8WLEyAzu5087uYy3h9XBBW1kq4vRW28bPk='; style-src 'unsafe-inline'; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>ADL Cargo — звонок</title>
 <style>
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:-apple-system,system-ui,sans-serif;background:#f3f1ed;color:#1c1b19;padding:24px;text-align:center}
@@ -41,17 +41,33 @@ p{margin:0;color:#6b665e;font-size:14px}
   if (!/^\+?\d{9,15}$/.test(num)) { hint.textContent = uz ? 'Raqam topilmadi. Telegramga qayting.' : 'Номер не найден. Вернитесь в Telegram.'; btn.style.display = 'none'; return; }
   hint.textContent = uz ? 'Qo\u2018ng\u2018iroq qilinmoqda\u2026' : 'Номер набирается…';
   document.getElementById('back').textContent = uz ? 'Qo\u2018ng\u2018iroqdan keyin Telegramga qayting.' : 'После звонка вернитесь в Telegram.';
-  /* the listing this number belongs to */
-  var card = document.getElementById('card');
-  var parts = [];
-  if (q.r) { var rt = document.getElementById('cRoute'); rt.textContent = q.r; parts.push(1); }
-  var meta = [q.w, q.p].filter(Boolean).join(' · ');
-  if (meta) { document.getElementById('cMeta').textContent = meta; parts.push(1); }
-  if (q.d) { document.getElementById('cDesc').textContent = q.d; parts.push(1); }
-  if (parts.length) { document.getElementById('cLabel').textContent = uz ? 'E\u2019lon' : 'Объявление'; card.style.display = 'block'; }
   btn.href = 'tel:' + num;
   btn.textContent = (uz ? 'Qo\u2018ng\u2018iroq qilish ' : 'Позвонить ') + num;
   setTimeout(function () { location.href = 'tel:' + num; }, 300);
+  /* The listing this number belongs to: only its id comes from the link, the text is loaded from the
+     server (public active listing), so a crafted link cannot show its own text under the ADL Cargo name. */
+  var id = String(q.i || '');
+  if (!/^\d{1,12}$/.test(id) || !window.fetch) return;
+  var SB = 'https://dwzdylyalwmfmjzhmmjy.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3emR5bHlhbHdtZm1qemhtbWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyNzQzNTEsImV4cCI6MjEwNjg1MDM1MX0.m9_66lkRBHiyYc0H4LVHi9GRpv4YQ60fLfi0SpWzUCE';
+  var sel = 'route_type,description,weight_kg,price_amount,from:places!listings_from_place_id_fkey(name_ru,name_uz_latn),to:places!listings_to_place_id_fkey(name_ru,name_uz_latn)';
+  function pn(p) { return p ? (uz ? (p.name_uz_latn || p.name_ru) : (p.name_ru || p.name_uz_latn)) || '' : ''; }
+  function n0(x) { return Math.round(x).toLocaleString('ru-RU'); }
+  fetch(SB + '/rest/v1/listings?select=' + sel + '&status=eq.active&id=eq.' + id, { headers: { apikey: KEY } })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      var l = rows && rows[0]; if (!l) return;
+      var route = l.route_type === 'intracity' ? pn(l.from) + (uz ? ' · shahar ichida' : ' · по городу') : pn(l.from) + ' \u2192 ' + pn(l.to);
+      var w = l.weight_kg == null ? '' : (Number(l.weight_kg) >= 1000 ? (Number(l.weight_kg) / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + (uz ? ' t' : ' т') : n0(Number(l.weight_kg)) + (uz ? ' kg' : ' кг'));
+      var p = l.price_amount == null ? (uz ? 'Kelishiladi' : 'Договорная') : n0(Number(l.price_amount)) + (uz ? ' so\u2018m' : ' сум');
+      var d = String(l.description || '').replace(/\s+/g, ' ').trim(); if (d.length > 90) d = d.slice(0, 90) + '\u2026';
+      document.getElementById('cRoute').textContent = route;
+      document.getElementById('cMeta').textContent = [w, p].filter(Boolean).join(' \u00b7 ');
+      if (d) document.getElementById('cDesc').textContent = d;
+      document.getElementById('cLabel').textContent = uz ? 'E\u2019lon' : 'Объявление';
+      document.getElementById('card').style.display = 'block';
+    })
+    .catch(function () { /* the page works without the card */ });
 })();
 </script>
 </body>
