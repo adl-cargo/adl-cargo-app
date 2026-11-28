@@ -1,0 +1,8 @@
+# Secrets and local files must never reach this public repository
+.env
+.env.*
+*.pem
+*.key
+.vercel/
+.DS_Store
+node_modules/
