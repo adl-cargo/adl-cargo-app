@@ -2,7 +2,7 @@
 <html lang="ru" data-pal="graphite" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-sUmcQXocE4bOaizUvuMe23eReOEEiOMLiS0hhbqv+HQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-ZLqnHS8FN4ttx+U16EDionIFJHuuhCX/gDLTB0Ki+Qg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ADL Cargo — приложение</title>
 <meta name="robots" content="noindex">
@@ -959,14 +959,9 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   function callCard(l) {
     var q = [];
     function add(k, v) { if (v) q.push(k + '=' + encodeURIComponent(String(v))); }
-    try {
-      add('r', routeText(l));
-      if (l.weight_kg != null) add('w', fmtKg(Number(l.weight_kg)));
-      add('p', fmtPrice(l.price_amount));
-      var d = String(l.description || '').replace(/\s+/g, ' ').trim();
-      if (d) add('d', d.length > 90 ? d.slice(0, 90) + '\u2026' : d);
-      add('l', lang);
-    } catch (e) { /* the page works without the card */ }
+    /* only the listing id: the call page loads the listing text from the server itself */
+    add('i', l.id);
+    add('l', lang);
     return q.join('&');
   }
   function dialNumber(num, l) {
