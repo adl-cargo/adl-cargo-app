@@ -2,7 +2,7 @@
 <html lang="ru" data-pal="graphite" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-a0SFjrG6LwvXkzTErqVK/dHoqOcHBQwzTx8RaCaDNJM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-3PBlQ1dpAm7nD759oMMB2p3//dGU2tn5etW2g70Z6wA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ADL Cargo — приложение</title>
 <meta name="robots" content="noindex">
@@ -416,6 +416,10 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     drivers_sub: ['Порядок случайный. Номера показаны с согласия водителей.', 'Tartib tasodifiy. Raqamlar haydovchilar roziligi bilan ko‘rsatiladi.'],
     drivers_empty: ['Пока нет подходящих водителей. Загляните позже.', 'Hozircha mos haydovchilar yo‘q. Keyinroq qarang.'],
     drv_new: ['Новый водитель', 'Yangi haydovchi'], drv_rating: ['★ {0} · оценок: {1}', '★ {0} · baholar: {1}'], drv_cap: ['до {0}', '{0} gacha'],
+    ad_h: ['Новое объявление', 'Yangi e\u2019lon'], ad_go: ['Разместить объявление', 'E\u2019lon joylash'],
+    ad_hint: ['Бесплатно. Машину и маршрут указываете сразу здесь, отдельно добавлять не нужно.', 'Bepul. Mashina va marshrutni shu yerning o\u2018zida kiritasiz, alohida qo\u2018shish shart emas.'],
+    ad_route: ['Маршрут', 'Marshrut'], ad_veh_new: ['+ Новая машина', '+ Yangi mashina'],
+    ad_mid: ['Промежуточный пункт', 'Oraliq punkt'], ad_mid_add: ['+ Добавить промежуточный пункт', '+ Oraliq punkt qo\u2018shish'],
     drv_pub_until: ['Опубликован: {0}', 'E’lon qilingan: {0}']
 
   };
@@ -1447,6 +1451,9 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       return;
     }
 
+    var adb = el('button', 'btn pri block', t('ad_go')); adb.type = 'button'; adb.addEventListener('click', openAd); body.appendChild(adb);
+    body.appendChild(el('p', 'hint', t('ad_hint')));
+
     var vh = el('div', 'sec-h'); vh.appendChild(el('h2', null, t('my_vehicles')));
     var vb = el('button', 'btn sec sm', showVForm ? t('cancel') : t('add_vehicle')); vb.type = 'button';
     vb.addEventListener('click', function () { showVForm = !showVForm; vform = { top: null, kid: null, plate: '', brand: '', cap: '' }; renderFleet(); });
@@ -1488,49 +1495,58 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       body.appendChild(it);
     });
   }
-  function vehicleForm() {
-    var p = el('div', 'panel');
+  /* vehicle fields (type, plate, brand, capacity) bound to vf; used by the vehicle form and the ad form */
+  function vehicleFields(p, vf) {
     p.appendChild(el('label', 'l', t('lbl_vtype')));
     var chips = el('div', 'chips'); p.appendChild(chips);
     var kidsBox = el('div');
     function drawKids() {
       kidsBox.textContent = '';
-      if (!vform.top) return;
-      var ks = kids(vform.top); if (!ks.length) return;
+      if (!vf.top) return;
+      var ks = kids(vf.top); if (!ks.length) return;
       var kc = el('div', 'chips'); kc.style.marginTop = '8px';
       ks.forEach(function (k) {
-        var b = el('button', 'vb', tname(k)); b.type = 'button'; b.setAttribute('aria-pressed', String(vform.kid === k.code));
-        b.addEventListener('click', function () { vform.kid = vform.kid === k.code ? null : k.code; drawKids(); }); kc.appendChild(b);
+        var b = el('button', 'vb', tname(k)); b.type = 'button'; b.setAttribute('aria-pressed', String(vf.kid === k.code));
+        b.addEventListener('click', function () { vf.kid = vf.kid === k.code ? null : k.code; drawKids(); }); kc.appendChild(b);
       });
       kidsBox.appendChild(kc);
     }
     function drawTops() {
       chips.textContent = '';
       tops().forEach(function (x) {
-        var b = el('button', 'vb', tname(x)); b.type = 'button'; b.setAttribute('aria-pressed', String(vform.top === x.code));
-        b.addEventListener('click', function () { vform.top = x.code; vform.kid = null; drawTops(); drawKids(); }); chips.appendChild(b);
+        var b = el('button', 'vb', tname(x)); b.type = 'button'; b.setAttribute('aria-pressed', String(vf.top === x.code));
+        b.addEventListener('click', function () { vf.top = x.code; vf.kid = null; drawTops(); drawKids(); }); chips.appendChild(b);
       });
     }
     drawTops(); p.appendChild(kidsBox);
 
     p.appendChild(el('label', 'l', t('lbl_plate')));
-    var pl = el('input', 'inp'); pl.type = 'text'; pl.placeholder = t('ph_plate'); pl.maxLength = 14; pl.setAttribute('autocapitalize', 'characters'); pl.value = vform.plate;
-    pl.addEventListener('input', function () { vform.plate = pl.value; }); p.appendChild(pl);
+    var pl = el('input', 'inp'); pl.type = 'text'; pl.placeholder = t('ph_plate'); pl.maxLength = 14; pl.setAttribute('autocapitalize', 'characters'); pl.value = vf.plate;
+    pl.addEventListener('input', function () { vf.plate = pl.value; }); p.appendChild(pl);
     p.appendChild(el('label', 'l', t('lbl_brand')));
-    var br = el('input', 'inp'); br.type = 'text'; br.maxLength = 40; br.value = vform.brand; br.addEventListener('input', function () { vform.brand = br.value; }); p.appendChild(br);
+    var br = el('input', 'inp'); br.type = 'text'; br.maxLength = 40; br.value = vf.brand; br.addEventListener('input', function () { vf.brand = br.value; }); p.appendChild(br);
     p.appendChild(el('label', 'l', t('lbl_cap')));
-    var cp = el('input', 'inp'); cp.type = 'number'; cp.inputMode = 'numeric'; cp.min = '0'; cp.placeholder = t('ph_cap'); cp.value = vform.cap; cp.addEventListener('input', function () { vform.cap = cp.value; }); p.appendChild(cp);
+    var cp = el('input', 'inp'); cp.type = 'number'; cp.inputMode = 'numeric'; cp.min = '0'; cp.placeholder = t('ph_cap'); cp.value = vf.cap; cp.addEventListener('input', function () { vf.cap = cp.value; }); p.appendChild(cp);
+
+  }
+  function vehicleRow(vf) {
+    if (!vf.top) return { err: t('e_vtype') };
+    var plate = plateNorm(vf.plate) || null; if (plate && !/^[A-Z0-9]{5,10}$/.test(plate)) return { err: t('f_plate') };
+    var cap = vf.cap === '' ? null : Number(vf.cap); if (cap !== null && !(cap > 0)) return { err: t('e_weight') };
+    return { row: { driver_id: session.user_id, plate_number: plate, vehicle_type: vf.kid || vf.top, brand: vf.brand.trim() || null, capacity_kg: cap } };
+  }
+  function vehicleForm() {
+    var p = el('div', 'panel');
+    vehicleFields(p, vform);
 
     var err = el('div', 'err'); err.hidden = true; p.appendChild(err);
     var go = el('button', 'btn pri block', t('save')); go.type = 'button'; go.style.marginTop = '16px'; p.appendChild(go);
     go.addEventListener('click', function () {
       function fail(m) { err.textContent = m; err.hidden = false; }
       err.hidden = true;
-      if (!vform.top) return fail(t('e_vtype'));
-      var plate = plateNorm(vform.plate) || null; if (plate && !/^[A-Z0-9]{5,10}$/.test(plate)) return fail(t('f_plate'));
-      var cap = vform.cap === '' ? null : Number(vform.cap); if (cap !== null && !(cap > 0)) return fail(t('e_weight'));
+      var vr = vehicleRow(vform); if (vr.err) return fail(vr.err);
       go.disabled = true;
-      post('driver_vehicles', { driver_id: session.user_id, plate_number: plate, vehicle_type: vform.kid || vform.top, brand: vform.brand.trim() || null, capacity_kg: cap })
+      post('driver_vehicles', vr.row)
         .then(function () { showVForm = false; toast(t('v_saved')); return refreshDriverFeed(); })
         .then(renderFleet)
         .catch(function (e) { go.disabled = false; fail(friendly(e.message)); });
@@ -1601,18 +1617,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       body.appendChild(dateFields(pf));
       body.appendChild(el('div', 'hint', t('pub_dates_hint')));
 
-      body.appendChild(el('label', 'l', t('pub_consent_h')));
-      var box = el('div', 'cons', t('loading')); body.appendChild(box);
-      var consent = null;
-      rpc('driver_consent_text', {}).then(function (c) {
-        consent = c; box.textContent = c && (lang === 'uz' ? c.uz : c.ru) || '';
-      }).catch(function () { box.textContent = t('consent_load_fail'); });
-
-      var sw = el('button', 'sw'); sw.type = 'button'; sw.setAttribute('aria-pressed', 'false');
-      var tx = el('div'); tx.appendChild(el('div', 't', t('pub_consent_cb'))); tx.appendChild(el('div', 'd', t('pub_consent_d')));
-      sw.appendChild(tx); sw.appendChild(el('span', 'tog'));
-      sw.addEventListener('click', function () { pf.ok = !pf.ok; sw.setAttribute('aria-pressed', String(pf.ok)); });
-      body.appendChild(sw);
+      var cb = consentBlock(pf, body);
 
       var err = el('div', 'err'); err.hidden = true; body.appendChild(err);
       var go = el('button', 'btn pri block', t('pub_go')); go.type = 'button'; go.style.marginTop = '16px'; body.appendChild(go);
@@ -1621,7 +1626,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
         err.hidden = true;
         if (!pf.veh) return fail(t('e_pveh'));
         var de = checkDates(pf.df, pf.dt, true); if (de) return fail(de);
-        if (!consent || !consent.version) return fail(t('consent_load_fail'));
+        var consent = cb.get(); if (!consent || !consent.version) return fail(t('consent_load_fail'));
         if (!pf.ok) return fail(t('e_consent'));
         go.disabled = true;
         rpc('publish_driver_route', { p_route_id: r.id, p_vehicle_id: pf.veh, p_date_from: pf.df, p_date_to: pf.dt, p_consent_version: String(consent.version) })
@@ -1631,6 +1636,112 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
             return loadDriver();
           }).then(renderFleet)
           .catch(function (e) { go.disabled = false; fail(friendly(e.message)); });
+      });
+    });
+  }
+
+  function consentBlock(pf, body) {
+    var st = { c: null };
+    body.appendChild(el('label', 'l', t('pub_consent_h')));
+    var box = el('div', 'cons', t('loading')); body.appendChild(box);
+    rpc('driver_consent_text', {}).then(function (c) { st.c = c; box.textContent = c && (lang === 'uz' ? c.uz : c.ru) || ''; })
+      .catch(function () { box.textContent = t('consent_load_fail'); });
+    var sw = el('button', 'sw'); sw.type = 'button'; sw.setAttribute('aria-pressed', 'false');
+    var tx = el('div'); tx.appendChild(el('div', 't', t('pub_consent_cb'))); tx.appendChild(el('div', 'd', t('pub_consent_d')));
+    sw.appendChild(tx); sw.appendChild(el('span', 'tog'));
+    sw.addEventListener('click', function () { pf.ok = !pf.ok; sw.setAttribute('aria-pressed', String(pf.ok)); });
+    body.appendChild(sw);
+    return { get: function () { return st.c; } };
+  }
+
+  /* ---------- One form: place an ad (vehicle + route + dates + consent) ---------- */
+  var MAX_MIDS = 3;
+  function openAd() {
+    var ad = { veh: vehicles.length ? vehicles[0].id : 'new', vf: { top: null, kid: null, plate: '', brand: '', cap: '' }, from: null, to: null, mids: [], both: true, df: '', dt: '', ok: false };
+    openDlg(function (body) {
+      dlgHead(body, el('h3', null, t('ad_h')));
+      body.appendChild(el('p', 'hint', t('pub_sub')));
+
+      body.appendChild(el('label', 'l', t('pub_vehicle')));
+      var vwrap = el('div'); body.appendChild(vwrap);
+      function drawVeh() {
+        vwrap.textContent = '';
+        var chips = el('div', 'chips');
+        vehicles.forEach(function (v) {
+          var b = el('button', 'vb', vLabel(v.vehicle_type) + (v.plate_number ? ' · ' + v.plate_number : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(ad.veh === v.id));
+          b.addEventListener('click', function () { ad.veh = v.id; drawVeh(); }); chips.appendChild(b);
+        });
+        if (vehicles.length) {
+          var nb = el('button', 'vb', t('ad_veh_new')); nb.type = 'button'; nb.setAttribute('aria-pressed', String(ad.veh === 'new'));
+          nb.addEventListener('click', function () { ad.veh = 'new'; drawVeh(); }); chips.appendChild(nb); vwrap.appendChild(chips);
+        }
+        if (ad.veh === 'new') { var pn = el('div', 'panel'); if (vehicles.length) pn.style.marginTop = '10px'; vehicleFields(pn, ad.vf); vwrap.appendChild(pn); }
+      }
+      drawVeh();
+
+      body.appendChild(el('label', 'l', t('ad_route')));
+      body.appendChild(placeField(ad, 'from', t('lbl_from')));
+      var midBox = el('div'); body.appendChild(midBox);
+      var addMid = el('button', 'lnk', t('ad_mid_add')); addMid.type = 'button';
+      function drawMids() {
+        midBox.textContent = '';
+        ad.mids.forEach(function (m, i) {
+          var w = el('div'); w.style.marginTop = '10px';
+          w.appendChild(placeField(m, 'p', t('ad_mid')));
+          var rm = el('button', 'lnk', t('del')); rm.type = 'button'; rm.addEventListener('click', function () { ad.mids.splice(i, 1); drawMids(); });
+          w.appendChild(rm); midBox.appendChild(w);
+        });
+        addMid.hidden = ad.mids.length >= MAX_MIDS;
+      }
+      addMid.addEventListener('click', function () { ad.mids.push({ p: null }); drawMids(); });
+      body.appendChild(addMid); drawMids();
+      body.appendChild(placeField(ad, 'to', t('lbl_to')));
+      var seg = el('div', 'seg'); seg.style.marginTop = '16px';
+      [[true, t('both_ways')], [false, t('one_way')]].forEach(function (o, i) {
+        var b = el('button', null, o[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(ad.both === o[0]));
+        b.addEventListener('click', function () { ad.both = o[0]; [].forEach.call(seg.children, function (c, j) { c.setAttribute('aria-pressed', String(j === i)); }); }); seg.appendChild(b);
+      });
+      body.appendChild(seg);
+
+      body.appendChild(el('label', 'l', t('pub_dates')));
+      body.appendChild(dateFields(ad));
+      body.appendChild(el('div', 'hint', t('pub_dates_hint')));
+
+      var cb = consentBlock(ad, body);
+      var err = el('div', 'err'); err.hidden = true; body.appendChild(err);
+      var go = el('button', 'btn pri block', t('ad_go')); go.type = 'button'; go.style.marginTop = '16px'; body.appendChild(go);
+      go.addEventListener('click', function () {
+        function fail(m) { err.textContent = m; err.hidden = false; }
+        err.hidden = true;
+        var vrow = null;
+        if (ad.veh === 'new') { var vr = vehicleRow(ad.vf); if (vr.err) return fail(vr.err); vrow = vr.row; }
+        if (!ad.from || !ad.to) return fail(t('e_rplaces'));
+        var pts = [ad.from].concat(ad.mids.map(function (m) { return m.p; }).filter(Boolean), [ad.to]);
+        if (ad.mids.some(function (m) { return !m.p; })) return fail(t('e_rplaces'));
+        var seen = {}; for (var i = 0; i < pts.length; i++) { if (seen[pts[i].id]) return fail(t('e_same')); seen[pts[i].id] = 1; }
+        var de = checkDates(ad.df, ad.dt, true); if (de) return fail(de);
+        var consent = cb.get(); if (!consent || !consent.version) return fail(t('consent_load_fail'));
+        if (!ad.ok) return fail(t('e_consent'));
+        go.disabled = true;
+        var routeId = null;
+        (vrow ? post('driver_vehicles', vrow, true).then(function (rows) { return rows && rows[0] && rows[0].id; }) : Promise.resolve(ad.veh))
+          .then(function (vid) {
+            return post('driver_routes', { driver_id: session.user_id, name: null, both_ways: ad.both }, true).then(function (rows) {
+              routeId = rows && rows[0] && rows[0].id;
+              return post('driver_route_points', pts.map(function (pl, k) { return { route_id: routeId, position: k + 1, place_id: pl.id }; }));
+            }).then(function () {
+              return rpc('publish_driver_route', { p_route_id: routeId, p_vehicle_id: vid, p_date_from: ad.df, p_date_to: ad.dt, p_consent_version: String(consent.version) });
+            });
+          })
+          .then(function (res) {
+            var n = res && res.cargo_count;
+            closeDlg(); toast(t('pub_ok') + (typeof n === 'number' ? '. ' + t('cargo_count', n) : ''));
+            return refreshDriverFeed();
+          }).then(renderFleet)
+          .catch(function (e) {
+            go.disabled = false; fail(friendly(e.message));
+            if (routeId) remove('driver_routes?id=eq.' + encodeURIComponent(routeId)).catch(function () {});
+          });
       });
     });
   }
