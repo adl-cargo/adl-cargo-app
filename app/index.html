@@ -2,7 +2,7 @@
 <html lang="ru" data-pal="graphite" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-pCU4T8WgKnW/R8rIG6LrXYiJ30U6XmkC6hG7TdacBMg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-CBe/bR1gEsO2nnL/bIhAuQOMotxYKONr+hbpO72AkWw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ADL Cargo — приложение</title>
 <meta name="robots" content="noindex">
@@ -87,6 +87,12 @@ html[data-theme=dark] .btn.danger{color:#FFB4AB;border-color:#FFB4AB}
 .vb.vh{flex-direction:column;align-items:flex-start;justify-content:center;padding:5px 12px;line-height:1.2}.vb.vh small{font-size:11.5px;font-weight:400;opacity:.7}
 .cat{font-size:12px;color:var(--mut,inherit);opacity:.75;margin:12px 0 6px}
 .filters{margin-bottom:14px}
+.vpn{border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}
+.vpn-h{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;background:transparent;border:0;font-size:15px;text-align:left;color:inherit}
+.vpn-h .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vpn-h .v b{font-weight:600}
+.vpn-h .clr{font-size:13px;color:var(--acc);padding:6px 2px}
+.vpn-h .chev{transition:transform .2s;display:inline-flex}.vpn.open .vpn-h .chev{transform:rotate(180deg)}
+.vpn-b{padding:0 14px 14px;border-top:1px solid var(--line)}.vpn-b .cat:first-child{margin-top:12px}
 .modebar{margin-bottom:12px}
 
 .lc{display:flex;flex-direction:column;gap:8px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;cursor:pointer;text-align:left;width:100%}
@@ -217,7 +223,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       <p class="sub" id="feedSub"></p>
       <div class="seg modebar" id="feedModeBar" role="group" hidden></div>
       <div id="meNote"></div>
-      <div class="chips filters" id="filters" role="group"></div>
+      <div class="filters" id="filters" role="group"></div>
       <div id="feed"></div>
     </section>
 
@@ -286,7 +292,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     mine_h: ['Мои объявления', 'Mening e\u2019lonlarim'], mine_sub: ['Снимайте объявление, когда договорились.', 'Kelishgach, e\u2019lonni olib tashlang.'],
     fleet_h: ['Мой транспорт', 'Mening transportim'], fleet_sub: ['Машины и маршруты. По ним лента показывает только подходящие грузы.', 'Mashinalar va marshrutlar. Lenta shular bo\u2018yicha faqat mos yuklarni ko\u2018rsatadi.'],
     profile_h: ['Профиль', 'Profil'],
-    any: ['Любая', 'Istalgan'], feed_count: ['Сейчас на доске: {0}', 'Hozir doskada: {0}'], me_count: ['Подходят вам: {0} из {1}', 'Sizga mos: {0} / {1}'],
+    any: ['Любая', 'Istalgan'], f_transport: ['Транспорт', 'Transport'], f_any: ['любой', 'istalgan'], f_reset: ['Сбросить', 'Tozalash'], feed_count: ['Сейчас на доске: {0}', 'Hozir doskada: {0}'], me_count: ['Подходят вам: {0} из {1}', 'Sizga mos: {0} / {1}'],
     mode_me: ['Для меня', 'Men uchun'], mode_all: ['Все грузы', 'Hamma yuklar'],
     me_setup: ['Добавьте маршрут, чтобы видеть грузы только по вашему направлению.', 'Faqat yo\u2018nalishingiz bo\u2018yicha yuklarni ko\u2018rish uchun marshrut qo\u2018shing.'],
     me_setup_btn: ['Настроить', 'Sozlash'],
@@ -329,7 +335,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     lbl_vehicle: ['Какая машина нужна', 'Qanday mashina kerak'], refine: ['Уточнить для «{0}» (необязательно):', '«{0}» uchun aniqlashtiring (ixtiyoriy):'],
     fit_hint: ['Для {0} подойдут: {1}.', '{0} uchun mos keladi: {1}.'], fit_more: [' и другие', ' va boshqalar'],
     lbl_body: ['Кузов (необязательно)', 'Kuzov (ixtiyoriy)'], body_any: ['Любой', 'Farqi yo\u2018q'], body_for: ['Кузов для «{0}» (необязательно)', '«{0}» uchun kuzov (ixtiyoriy)'],
-    cat_light: ['Лёгкие', 'Yengil'], cat_medium: ['Средние', 'O\u2018rta'], cat_heavy: ['Тяжёлые', 'Og\u2018ir'], cat_special: ['Спецтехника и другое', 'Maxsus texnika va boshqa'],
+    cat_light: ['Лёгкие', 'Yengil'], cat_medium: ['Средние', 'O\u2018rta'], cat_heavy: ['Тяжёлые', 'Og\u2018ir'], cat_special: ['Спецтехника', 'Maxsus texnika'],
     fit_none: ['Вес больше грузоподъёмности любой машины в списке.', 'Og\u2018irlik ro\u2018yxatdagi har qanday mashinaning yuk ko\u2018tarish qobiliyatidan katta.'],
     photos_lbl: ['Фото груза (необязательно)', 'Yuk surati (ixtiyoriy)'], photos_add: ['Добавить фото', 'Surat qo\u2018shish'], remove_photo: ['Убрать фото', 'Suratni olib tashlash'],
     photos_hint: ['До 5 фото. Мы сами уменьшим их до нужного размера.', '5 tagacha surat. Hajmini o\u2018zimiz kichraytiramiz.'],
@@ -455,6 +461,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     list: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
     truck: '<circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3V6a1 1 0 011-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h5l3 5"/>',
     box: '<path d="M12 3l8 4.5v9l-8 4.5-8-4.5v-9L12 3"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5M16 5.25l-8 4.5"/>'
   };
@@ -507,7 +514,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   /* ---------- State ---------- */
   var session = null, profile = null;
   var types = [], typeMap = {}, ptypes = {}, regionsCache = null, bodies = [], bodyMap = {};
-  var feedAll = null, feedMe = null, group = 'all';
+  var feedAll = null, feedMe = null, group = 'all', filtersOpen = false;
   var feedMode = null, feedModeSet = false;   // 'me' | 'all' inside the driver feed
   var vehicles = [], routes = [];
   var form = null, vform = null, rform = null, showVForm = false, showRForm = false;
@@ -853,15 +860,40 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       bar.appendChild(b);
     });
   }
+  /* vehicle filter: a panel that opens and closes; closed it shows the chosen type */
   function renderFilters() {
     var box = $('filters'); box.textContent = '';
     box.setAttribute('aria-label', t('lbl_vehicle'));
-    var items = [{ code: 'all', name: t('any') }].concat(tops().map(function (x) { return { code: x.code, name: tname(x) }; }));
-    items.forEach(function (it) {
-      var b = el('button', 'vb', it.name); b.type = 'button'; b.setAttribute('aria-pressed', String(group === it.code));
-      b.addEventListener('click', function () { group = it.code; renderFilters(); renderFeed(); });
-      box.appendChild(b);
-    });
+    if (group !== 'all' && !typeMap[group]) group = 'all';
+    var pn = el('div', 'vpn' + (filtersOpen ? ' open' : ''));
+    var h = el('button', 'vpn-h'); h.type = 'button'; h.setAttribute('aria-expanded', String(filtersOpen));
+    h.appendChild(icon(P.truck, 20));
+    var v = el('span', 'v', t('f_transport') + ': ');
+    v.appendChild(el('b', null, group === 'all' ? t('f_any') : tname(typeMap[group])));
+    h.appendChild(v);
+    if (group !== 'all') {
+      var clr = el('span', 'clr', t('f_reset')); clr.setAttribute('role', 'button');
+      clr.addEventListener('click', function (e) { e.stopPropagation(); group = 'all'; filtersOpen = false; renderFilters(); renderFeed(); });
+      h.appendChild(clr);
+    }
+    var ch = el('span', 'chev'); ch.appendChild(icon(P.chev, 18)); h.appendChild(ch);
+    h.addEventListener('click', function () { filtersOpen = !filtersOpen; renderFilters(); });
+    pn.appendChild(h);
+    if (filtersOpen) {
+      var body = el('div', 'vpn-b');
+      byCat().forEach(function (g) {
+        body.appendChild(el('div', 'cat', t('cat_' + g[0])));
+        var chips = el('div', 'chips');
+        g[1].forEach(function (x) {
+          var b = vChip(x, group === x.code);
+          b.addEventListener('click', function () { group = group === x.code ? 'all' : x.code; filtersOpen = false; renderFilters(); renderFeed(); });
+          chips.appendChild(b);
+        });
+        body.appendChild(chips);
+      });
+      pn.appendChild(body);
+    }
+    box.appendChild(pn);
   }
   function stateNode(text, btnText, fn) {
     var s = el('div', 'state', text);
