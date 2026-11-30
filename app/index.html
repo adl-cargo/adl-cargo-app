@@ -2,7 +2,7 @@
 <html lang="ru" data-pal="graphite" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-amY2sTHdW/XsNddZdXm+H+nKcsBoBa3z47aFdPTmeZc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-a0SFjrG6LwvXkzTErqVK/dHoqOcHBQwzTx8RaCaDNJM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ADL Cargo — приложение</title>
 <meta name="robots" content="noindex">
@@ -149,6 +149,16 @@ html.lock body{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .xrow .inp{flex:1}
 .xrow .x2{flex:none;width:50px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx)}
 .lnk{background:none;border:0;padding:10px 0;color:var(--acct);font-weight:600;font-size:15px}
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drow>div{min-width:0}
+.drow .inp{min-width:0;max-width:100%;padding:0 10px;font-size:15px}
+.cons{border:1px solid var(--line);border-radius:12px;background:var(--surf2);padding:12px 14px;margin-top:12px;font-size:13px;color:var(--tx2);white-space:pre-line;max-height:180px;overflow:auto}
+.cnt{border-radius:12px;background:var(--soft);color:var(--softink);padding:10px 14px;margin-top:12px;font-size:14px;font-weight:600}
+.dv{border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.dv .nm{font-weight:600;font-size:16px}
+.dv .badge{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--softink);white-space:nowrap}
+.dv .acts{display:flex;gap:8px}
+.dv .acts .btn{flex:1}
 dialog{overscroll-behavior:contain;width:min(520px,calc(100% - 24px));max-height:calc(100% - 32px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surf);color:var(--tx);overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog .in{padding:20px;display:flex;flex-direction:column;gap:14px}
@@ -373,7 +383,41 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     both_ways: ['В обе стороны', 'Ikki tomonga'], r_within: ['внутри региона', 'viloyat ichida'], r_any: ['любой регион', 'istalgan viloyat'], one_way: ['В одну сторону', 'Bir tomonga'], lbl_rname: ['Название (необязательно)', 'Nomi (ixtiyoriy)'],
     r_on: ['Включён', 'Yoqilgan'], r_do_on: ['Включить', 'Yoqish'], r_do_off: ['Выключить', 'To\u2018xtatish'], r_off: ['Выключен', 'O\u2018chirilgan'], v_saved: ['Машина добавлена', 'Mashina qo\u2018shildi'], r_saved: ['Маршрут добавлен', 'Marshrut qo\u2018shildi'], deleted: ['Удалено', 'O\u2018chirildi'],
     e_rplaces: ['Выберите оба пункта маршрута.', 'Marshrutning ikkala punktini tanlang.'], e_plate: ['Введите номер автомобиля.', 'Avtomobil raqamini kiriting.'], e_vtype: ['Выберите тип машины.', 'Mashina turini tanlang.'],
-    login_fail: ['Не удалось войти. Закройте приложение и откройте снова.', 'Kirib bo\u2018lmadi. Ilovani yopib, qayta oching.']
+    login_fail: ['Не удалось войти. Закройте приложение и откройте снова.', 'Kirib bo\u2018lmadi. Ilovani yopib, qayta oching.'],
+    lbl_dates: ['Примерные даты загрузки (необязательно)', 'Taxminiy yuklash sanalari (ixtiyoriy)'],
+    dates_hint: ['Окно до 31 дня. Если пусто — груз подходит на любые даты.', 'Oyna 31 kungacha. Bo‘sh bo‘lsa — yuk istalgan sanaga mos.'],
+    d_from: ['С', 'Dan'], d_to: ['По', 'Gacha'],
+    e_dates_both: ['Укажите обе даты или оставьте обе пустыми.', 'Ikkala sanani kiriting yoki ikkalasini ham bo‘sh qoldiring.'],
+    e_dates_order: ['Дата «С» не может быть позже даты «По».', '«Dan» sanasi «Gacha» sanasidan keyin bo‘lishi mumkin emas.'],
+    e_dates_past: ['Даты не могут быть в прошлом.', 'Sanalar o‘tmishda bo‘lishi mumkin emas.'],
+    e_dates_long: ['Окно дат — не больше 31 дня.', 'Sanalar oynasi 31 kundan oshmasligi kerak.'],
+    e_dates_far: ['Даты — не дальше чем на 90 дней вперёд.', 'Sanalar 90 kundan uzoq bo‘lmasligi kerak.'],
+    dates_chip: ['{0} – {1}', '{0} – {1}'],
+    r_publish: ['Опубликовать для заказчиков', 'Yuk egalariga e’lon qilish'], r_unpublish: ['Снять с публикации', 'E’londan olib tashlash'],
+    r_public: ['Опубликован', 'E’lon qilingan'],
+    pub_h: ['Публикация маршрута', 'Marshrutni e’lon qilish'],
+    pub_sub: ['Бесплатно. Заказчики, оплатившие объявление, увидят вас в списке подходящих водителей.', 'Bepul. E’lon uchun to‘lagan yuk egalari sizni mos haydovchilar ro‘yxatida ko‘radi.'],
+    pub_vehicle: ['Машина', 'Mashina'], pub_no_vehicle: ['Сначала добавьте машину в разделе «Мои машины».', 'Avval «Mening mashinalarim» bo‘limiga mashina qo‘shing.'],
+    pub_dates: ['Даты поездки (обязательно)', 'Safar sanalari (majburiy)'],
+    pub_dates_hint: ['Примерное окно до 31 дня. После окончания маршрут уйдёт в архив.', 'Taxminiy oyna 31 kungacha. Tugagach marshrut arxivga o‘tadi.'],
+    pub_consent_h: ['Согласие на показ номера', 'Raqamni ko‘rsatishga rozilik'],
+    pub_consent_cb: ['Согласен, мой номер увидят заказчики', 'Roziman, raqamimni yuk egalari ko‘radi'],
+    pub_consent_d: ['Можно отозвать в любой момент: «Снять с публикации».', 'Istalgan vaqtda qaytarib olish mumkin: «E’londan olib tashlash».'],
+    pub_go: ['Опубликовать маршрут', 'Marshrutni e’lon qilish'],
+    e_consent: ['Поставьте галочку согласия.', 'Rozilik belgisini qo‘ying.'], e_pveh: ['Выберите машину.', 'Mashinani tanlang.'], e_pdates: ['Укажите даты поездки.', 'Safar sanalarini kiriting.'],
+    consent_load_fail: ['Не удалось загрузить текст согласия. Повторите.', 'Rozilik matnini yuklab bo‘lmadi. Qayta urinib ko‘ring.'],
+    pub_ok: ['Маршрут опубликован', 'Marshrut e’lon qilindi'], unpub_ok: ['Маршрут снят с публикации', 'Marshrut e’londan olib tashlandi'],
+    cargo_count: ['По вашему маршруту сейчас объявлений: {0}', 'Marshrutingiz bo‘yicha hozir e’lonlar: {0}'],
+    f_consent_old: ['Текст согласия обновился. Откройте форму заново.', 'Rozilik matni yangilandi. Formani qayta oching.'],
+    f_route_nf: ['Маршрут или машина не найдены.', 'Marshrut yoki mashina topilmadi.'], f_drivers_only: ['Это действие доступно только водителям.', 'Bu amal faqat haydovchilar uchun.'],
+    f_notactive: ['Список водителей откроется после оплаты, когда объявление активно.', 'Haydovchilar ro‘yxati to‘lovdan keyin, e’lon faol bo‘lganda ochiladi.'],
+    show_drivers: ['Подходящие водители', 'Mos haydovchilar'],
+    drivers_h: ['Подходящие водители', 'Mos haydovchilar'],
+    drivers_sub: ['Порядок случайный. Номера показаны с согласия водителей.', 'Tartib tasodifiy. Raqamlar haydovchilar roziligi bilan ko‘rsatiladi.'],
+    drivers_empty: ['Пока нет подходящих водителей. Загляните позже.', 'Hozircha mos haydovchilar yo‘q. Keyinroq qarang.'],
+    drv_new: ['Новый водитель', 'Yangi haydovchi'], drv_rating: ['★ {0} · оценок: {1}', '★ {0} · baholar: {1}'], drv_cap: ['до {0}', '{0} gacha'],
+    drv_pub_until: ['Опубликован: {0}', 'E’lon qilingan: {0}']
+
   };
 
   /* ---------- Language ---------- */
@@ -434,6 +478,15 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     if (/Select at least one vehicle/i.test(msg)) return t('e_vehicle');
     if (/Description contains contacts/i.test(msg)) return t('e_desc_contacts');
     if (/Invalid extra phone|At most 2 extra phones/i.test(msg)) return t('e_extra');
+    if (/Both dates are required|Dates are required/i.test(msg)) return t('e_dates_both');
+    if (/Date from is after date to/i.test(msg)) return t('e_dates_order');
+    if (/Dates are in the past/i.test(msg)) return t('e_dates_past');
+    if (/Date window is too long/i.test(msg)) return t('e_dates_long');
+    if (/Dates are too far ahead/i.test(msg)) return t('e_dates_far');
+    if (/Consent text changed/i.test(msg)) return t('f_consent_old');
+    if (/Route not found|Vehicle not found|Vehicle does not belong/i.test(msg)) return t('f_route_nf');
+    if (/Drivers only/i.test(msg)) return t('f_drivers_only');
+    if (/Listing is not active/i.test(msg)) return t('f_notactive');
     if (/driver_vehicles_plate_number_check/i.test(msg)) return t('f_plate');
     if (/driver_vehicles_driver_id_plate_number_key|duplicate key/i.test(msg)) return t('f_dupe');
     if (/row-level security/i.test(msg)) return t('f_role');
@@ -671,7 +724,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   function placeTypeLabel(code, id) { if (id === 13) return lang === 'uz' ? 'Shahar' : 'Город'; var x = ptypes[code]; return x ? (lang === 'uz' ? (x.name_uz || x.name_ru) : x.name_ru) : ''; }
 
   /* ---------- Listing pieces ---------- */
-  var LISTING_SELECT = 'id,author_id,from_place_id,to_place_id,description,weight_kg,price_amount,exclusive_vehicle,route_type,status,close_reason,created_at,expires_at,contact_count,' +
+  var LISTING_SELECT = 'id,author_id,from_place_id,to_place_id,description,weight_kg,price_amount,exclusive_vehicle,route_type,status,close_reason,created_at,expires_at,contact_count,date_from,date_to,' +
     'from:places!listings_from_place_id_fkey(name_ru,name_uz_latn),to:places!listings_to_place_id_fkey(name_ru,name_uz_latn),listing_vehicle_types(vehicle_type),listing_photos(path,position)';
   function routeText(l) { return l.route_type === 'intracity' ? pname(l.from) : pname(l.from) + ' → ' + pname(l.to); }
   function routeNode(l) {
@@ -686,6 +739,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     var c = el('div', 'chips');
     if (l.exclusive_vehicle) { var v = el('span', 'pl vp'); v.appendChild(icon(P.crown, 13)); v.appendChild(document.createTextNode(t('vip'))); c.appendChild(v); }
     (l.listing_vehicle_types || []).forEach(function (x) { c.appendChild(el('span', 'vt', vLabel(x.vehicle_type))); });
+    if (l.date_from && l.date_to) c.appendChild(el('span', 'vt', datesLabel(l.date_from, l.date_to)));
     return c;
   }
   function thumbNode(l) {
@@ -724,7 +778,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     if (!session) return Promise.resolve();
     return Promise.all([
       rest('driver_vehicles?select=id,plate_number,vehicle_type,brand,capacity_kg,is_primary&order=id'),
-      rest('driver_routes?select=id,name,both_ways,any_destination,is_active,driver_route_points(position,place:places(name_ru,name_uz_latn))&order=id')
+      rest('driver_routes?select=id,name,both_ways,any_destination,is_active,is_public,vehicle_id,date_from,date_to,archived_at,driver_route_points(position,place:places(name_ru,name_uz_latn))&order=id')
     ]).then(function (res) {
       vehicles = res[0] || [];
       routes = (res[1] || []).map(function (r) { r.driver_route_points = (r.driver_route_points || []).sort(function (a, b) { return a.position - b.position; }); return r; });
@@ -1135,9 +1189,39 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     var c = s.replace(/(\d)[\s\-().]+(?=\d)/g, '$1');
     return /\d{9,}/.test(c) || /@[a-z0-9_]{4,}/i.test(s) || /(t\.me|telegram\.me|wa\.me|https?:\/\/|www\.)/i.test(s);
   }
+  /* ---------- Date windows (Uzbekistan time, UTC+5); the server repeats every check ---------- */
+  function todayUz() { return new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10); }
+  function addDays(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dayDiff(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000); }
+  function datesLabel(df, dt) { return df && dt ? t('dates_chip', df.slice(8, 10) + '.' + df.slice(5, 7), dt.slice(8, 10) + '.' + dt.slice(5, 7)) : ''; }
+  function checkDates(df, dt, required) {
+    if (!df && !dt) return required ? t('e_pdates') : null;
+    if (!df || !dt) return t('e_dates_both');
+    if (df > dt) return t('e_dates_order');
+    var today = todayUz();
+    if (dt < today) return t('e_dates_past');
+    if (dayDiff(df, dt) > 31) return t('e_dates_long');
+    if (df > addDays(today, 90)) return t('e_dates_far');
+    return null;
+  }
+  /* two date inputs bound to obj.df / obj.dt */
+  function dateFields(obj) {
+    var row = el('div', 'drow'); var min = todayUz(), max = addDays(min, 120);
+    [['df', 'd_from'], ['dt', 'd_to']].forEach(function (k) {
+      var box = el('div'); box.appendChild(el('div', 'meta', t(k[1])));
+      var inp = el('input', 'inp'); inp.type = 'date'; inp.min = min; inp.max = max; inp.value = obj[k[0]] || '';
+      inp.addEventListener('change', function () {
+        obj[k[0]] = inp.value;
+        if (k[0] === 'df' && inp.value && (!obj.dt || obj.dt < inp.value)) { obj.dt = inp.value; var o = row.querySelectorAll('input')[1]; if (o) o.value = obj.dt; }
+      });
+      box.appendChild(inp); row.appendChild(box);
+    });
+    return row;
+  }
+  var sessionSeed = uuid();
   function newForm() {
     if (form && form.photos) form.photos.forEach(function (p) { URL.revokeObjectURL(p.url); });
-    return { route: 'intercity', from: null, to: null, codes: {}, excl: false, weight: '', price: '', desc: '', extra: [], photos: [], busy: false };
+    return { route: 'intercity', from: null, to: null, codes: {}, excl: false, weight: '', price: '', desc: '', extra: [], photos: [], df: '', dt: '', busy: false };
   }
   function renderCreate() {
     var body = $('createBody'); body.textContent = '';
@@ -1164,6 +1248,10 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
 
     body.appendChild(el('label', 'l', t('lbl_vehicle')));
     vwrap.appendChild(vehicleBlock()); body.appendChild(vwrap);
+
+    body.appendChild(el('label', 'l', t('lbl_dates')));
+    body.appendChild(dateFields(form));
+    body.appendChild(el('div', 'hint', t('dates_hint')));
 
     body.appendChild(photoBlock());
 
@@ -1214,6 +1302,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       var wt = form.weight === '' ? null : Number(form.weight); if (wt !== null && !(wt > 0)) return fail(t('e_weight'));
       var pc = form.price === '' ? null : Number(form.price); if (pc !== null && !(pc >= 0)) return fail(t('e_price'));
       if (hasContacts(form.desc)) return fail(t('e_desc_contacts'));
+      var de = checkDates(form.df, form.dt, false); if (de) return fail(de);
       var extras = []; 
       for (var xi = 0; xi < form.extra.length; xi++) {
         var ph = normPhone(form.extra[xi]);
@@ -1235,7 +1324,8 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
           return rpc('create_listing', {
             p_from_place: form.from.id, p_to_place: form.route === 'intracity' ? form.from.id : form.to.id,
             p_vehicle_types: codes, p_description: form.desc.trim() || null, p_weight_kg: wt, p_price_amount: pc,
-            p_exclusive: form.excl, p_route_type: form.route, p_photo_paths: uploaded, p_extra_phones: extras
+            p_exclusive: form.excl, p_route_type: form.route, p_photo_paths: uploaded, p_extra_phones: extras,
+            p_date_from: form.df || null, p_date_to: form.dt || null
           }).catch(function (e) { dropPhotos(uploaded); throw e; });
         })
         .then(function () { form = newForm(); toast(t('published')); feedAll = null; mineRows = null; show('mine'); })
@@ -1275,6 +1365,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
         pb.addEventListener('click', function () { payListing(l, pb); });
         c.appendChild(pb);
       }
+      if (st.on) { var db = el('button', 'btn pri sm', t('show_drivers')); db.type = 'button'; db.addEventListener('click', function () { openDrivers(l); }); c.appendChild(db); }
       if (st.on) { var b = el('button', 'btn sec sm', t('take_off')); b.type = 'button'; b.addEventListener('click', function () { askClose(l); }); c.appendChild(b); }
       if (!st.on && !st.pending) { var rb = el('button', 'btn sec sm', t('repeat')); rb.type = 'button'; rb.addEventListener('click', function () { repeatListing(l); }); c.appendChild(rb); }
       body.appendChild(c);
@@ -1390,7 +1481,10 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       tgl.addEventListener('click', function () { tgl.disabled = true; patch('driver_routes?id=eq.' + encodeURIComponent(r.id), { is_active: !r.is_active }).then(refreshDriverFeed).then(renderFleet).catch(function (e) { tgl.disabled = false; toast(friendly(e.message)); }); });
       var dl2 = el('button', 'btn sec sm danger', t('del')); dl2.type = 'button';
       dl2.addEventListener('click', function () { dl2.disabled = true; remove('driver_routes?id=eq.' + encodeURIComponent(r.id)).then(function () { toast(t('deleted')); return refreshDriverFeed(); }).then(renderFleet).catch(function (e) { dl2.disabled = false; toast(friendly(e.message)); }); });
-      acts.appendChild(tgl); acts.appendChild(dl2); it.appendChild(acts);
+      if (r.is_public && r.date_from) it.appendChild(el('div', 'meta', t('r_public') + ' · ' + datesLabel(r.date_from, r.date_to)));
+      var pbtn = el('button', 'btn sec sm', r.is_public ? t('r_unpublish') : t('r_publish')); pbtn.type = 'button';
+      pbtn.addEventListener('click', function () { if (r.is_public) unpublishRoute(r, pbtn); else openPublish(r); });
+      acts.appendChild(tgl); acts.appendChild(dl2); it.appendChild(pbtn); it.appendChild(acts);
       body.appendChild(it);
     });
   }
@@ -1473,6 +1567,103 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
         .catch(function (e) { go.disabled = false; fail(friendly(e.message)); });
     });
     return p;
+  }
+
+  /* ---------- Route publishing (driver): vehicle, dates, consent ---------- */
+  function unpublishRoute(r, btn) {
+    btn.disabled = true;
+    rpc('unpublish_driver_route', { p_route_id: r.id }).then(function () { toast(t('unpub_ok')); return loadDriver(); }).then(renderFleet)
+      .catch(function (e) { btn.disabled = false; toast(friendly(e.message)); });
+  }
+  function openPublish(r) {
+    var pf = { veh: vehicles.length === 1 ? vehicles[0].id : (r.vehicle_id || null), df: r.date_from || '', dt: r.date_to || '', ok: false };
+    openDlg(function (body) {
+      dlgHead(body, el('h3', null, t('pub_h')), routeTitle(r));
+      body.appendChild(el('p', 'hint', t('pub_sub')));
+      if (!vehicles.length) { body.appendChild(el('div', 'state', t('pub_no_vehicle'))); return; }
+      var cnt = el('div', 'cnt'); cnt.hidden = true; body.appendChild(cnt);
+      rpc('route_cargo_count', { p_route_id: r.id }).then(function (n) {
+        var v = Array.isArray(n) ? n[0] : n; if (typeof v === 'number') { cnt.textContent = t('cargo_count', v); cnt.hidden = false; }
+      }).catch(function () {});
+
+      body.appendChild(el('label', 'l', t('pub_vehicle')));
+      var vc = el('div', 'chips');
+      function drawV() {
+        vc.textContent = '';
+        vehicles.forEach(function (v) {
+          var b = el('button', 'vb', vLabel(v.vehicle_type) + (v.plate_number ? ' · ' + v.plate_number : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(pf.veh === v.id));
+          b.addEventListener('click', function () { pf.veh = v.id; drawV(); }); vc.appendChild(b);
+        });
+      }
+      drawV(); body.appendChild(vc);
+
+      body.appendChild(el('label', 'l', t('pub_dates')));
+      body.appendChild(dateFields(pf));
+      body.appendChild(el('div', 'hint', t('pub_dates_hint')));
+
+      body.appendChild(el('label', 'l', t('pub_consent_h')));
+      var box = el('div', 'cons', t('loading')); body.appendChild(box);
+      var consent = null;
+      rpc('driver_consent_text', {}).then(function (c) {
+        consent = c; box.textContent = c && (lang === 'uz' ? c.uz : c.ru) || '';
+      }).catch(function () { box.textContent = t('consent_load_fail'); });
+
+      var sw = el('button', 'sw'); sw.type = 'button'; sw.setAttribute('aria-pressed', 'false');
+      var tx = el('div'); tx.appendChild(el('div', 't', t('pub_consent_cb'))); tx.appendChild(el('div', 'd', t('pub_consent_d')));
+      sw.appendChild(tx); sw.appendChild(el('span', 'tog'));
+      sw.addEventListener('click', function () { pf.ok = !pf.ok; sw.setAttribute('aria-pressed', String(pf.ok)); });
+      body.appendChild(sw);
+
+      var err = el('div', 'err'); err.hidden = true; body.appendChild(err);
+      var go = el('button', 'btn pri block', t('pub_go')); go.type = 'button'; go.style.marginTop = '16px'; body.appendChild(go);
+      go.addEventListener('click', function () {
+        function fail(m) { err.textContent = m; err.hidden = false; }
+        err.hidden = true;
+        if (!pf.veh) return fail(t('e_pveh'));
+        var de = checkDates(pf.df, pf.dt, true); if (de) return fail(de);
+        if (!consent || !consent.version) return fail(t('consent_load_fail'));
+        if (!pf.ok) return fail(t('e_consent'));
+        go.disabled = true;
+        rpc('publish_driver_route', { p_route_id: r.id, p_vehicle_id: pf.veh, p_date_from: pf.df, p_date_to: pf.dt, p_consent_version: String(consent.version) })
+          .then(function (res) {
+            var n = res && res.cargo_count;
+            closeDlg(); toast(t('pub_ok') + (typeof n === 'number' ? '. ' + t('cargo_count', n) : ''));
+            return loadDriver();
+          }).then(renderFleet)
+          .catch(function (e) { go.disabled = false; fail(friendly(e.message)); });
+      });
+    });
+  }
+
+  /* ---------- Matching drivers for a paid listing (shipper) ---------- */
+  function openDrivers(l) {
+    openDlg(function (body) {
+      dlgHead(body, el('h3', null, t('drivers_h')), routeText(l));
+      body.appendChild(el('p', 'hint', t('drivers_sub')));
+      var box = el('div'); box.appendChild(el('div', 'state', t('loading'))); body.appendChild(box);
+      rpc('listing_driver_matches', { p_listing_id: l.id, p_seed: sessionSeed }).then(function (rows) {
+        box.textContent = '';
+        rows = rows || [];
+        if (!rows.length) { box.appendChild(el('div', 'state', t('drivers_empty'))); return; }
+        rows.forEach(function (d) { box.appendChild(driverCard(d, l)); });
+      }).catch(function (e) { box.textContent = ''; box.appendChild(el('div', 'state', friendly(e.message))); });
+    });
+  }
+  function driverCard(d, l) {
+    var c = el('div', 'dv');
+    var top = el('div', 'row'); top.appendChild(el('span', 'nm', d.full_name || '—'));
+    top.appendChild(el('span', 'badge', d.is_new || !d.rating_count ? t('drv_new') : t('drv_rating', Number(d.rating_avg).toFixed(1), d.rating_count)));
+    c.appendChild(top);
+    var veh = [vLabel(d.vehicle_type), d.brand, d.capacity_kg != null ? t('drv_cap', fmtKg(Number(d.capacity_kg))) : null].filter(Boolean).join(' · ');
+    if (veh) c.appendChild(el('div', 'meta', veh));
+    if (d.route_name) c.appendChild(el('div', 'meta', d.route_name));
+    if (d.date_from && d.date_to) c.appendChild(el('div', 'meta', datesLabel(d.date_from, d.date_to)));
+    var acts = el('div', 'acts');
+    var call = el('button', 'btn pri sm', t('call_btn')); call.type = 'button'; call.addEventListener('click', function () { dialNumber(d.phone, null); });
+    var cp = el('button', 'btn sec sm', t('copy_num')); cp.type = 'button'; cp.addEventListener('click', function () { copyNumber(d.phone); });
+    acts.appendChild(call); acts.appendChild(cp); c.appendChild(acts);
+    c.appendChild(el('div', 'meta', d.phone));
+    return c;
   }
 
   /* ---------- Registration: the bot has taken language, phone and name; role, vehicle and routes are chosen here ---------- */
