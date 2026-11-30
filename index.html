@@ -2,7 +2,7 @@
 <html lang="ru" data-pal="graphite" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SZCcfaF2PfIK9Jc2cGaaZGhMI+5SReNL5VBIYzpw8GI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aXGeX432z+C5oXbSz8QrAaRA+eiObupDoY+G0phjFEY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ADL Cargo — доска грузов Узбекистана</title>
 <meta name="description" content="Разместите груз и найдите водителя без посредников: от легковой с посылкой до фуры. Вход через Telegram.">
@@ -402,7 +402,8 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   var mock=data.slice();
   var SB='https://dwzdylyalwmfmjzhmmjy.supabase.co';
   var SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3emR5bHlhbHdtZm1qemhtbWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyNzQzNTEsImV4cCI6MjEwNjg1MDM1MX0.m9_66lkRBHiyYc0H4LVHi9GRpv4YQ60fLfi0SpWzUCE';
-  var VMAP={car:['car'],labo:['labo'],bongo_porter:['bongo'],gazel:['gazel'],gazel_refrigerator:['gazel','ref'],isuzu:['isuzu'],isuzu_refrigerator:['isuzu','ref'],truck:['kamaz'],fura:['fura'],fura_tent:['fura'],fura_refrigerator:['fura','ref'],fura_izoterm:['fura'],fura_bortovoy:['fura'],fura_container:['fura'],fura_samosval:['fura'],fura_ploshadka:['fura'],refrigerator:['ref']};
+  var VMAP={car:['car'],labo:['labo'],bongo_porter:['bongo'],gazel:['gazel'],gazel_refrigerator:['gazel','ref'],isuzu:['isuzu'],isuzu_refrigerator:['isuzu','ref'],truck:['kamaz'],fura:['fura'],fura_tent:['fura'],fura_refrigerator:['fura','ref'],fura_izoterm:['fura'],fura_bortovoy:['fura'],fura_container:['fura'],fura_samosval:['fura'],fura_ploshadka:['fura'],refrigerator:['ref'],
+    pickup:['bongo'],porter:['bongo'],gazelle:['gazel'],bychok:['isuzu'],medium:['kamaz'],container:['fura'],dump:['fura'],tanker:['fura'],grain:['fura']};
   function agoRu(iso){
     var m=Math.floor((Date.now()-new Date(iso).getTime())/60000);
     if(m<1)return 'только что';
@@ -415,6 +416,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   function mapListing(l){
     var keys=[];
     (l.listing_vehicle_types||[]).forEach(function(x){(VMAP[x.vehicle_type]||[]).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})});
+    if((l.body_code==='reefer'||l.body_code==='isotherm')&&keys.indexOf('ref')<0)keys.push('ref');
     var city=l.route_type==='intracity';
     var desc=(l.description||'').trim();
     return {
@@ -431,7 +433,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
       p:l.price_amount!=null?Number(l.price_amount):null
     };
   }
-  var q='listings?select=id,description,weight_kg,price_amount,exclusive_vehicle,route_type,created_at,'+
+  var q='listings?select=id,description,weight_kg,price_amount,exclusive_vehicle,route_type,created_at,body_code,'+
     'from:places!listings_from_place_id_fkey(name_ru),to:places!listings_to_place_id_fkey(name_ru),'+
     'listing_vehicle_types(vehicle_type),listing_photos(id),listing_boosts(kind)'+
     '&status=eq.active&order=created_at.desc&limit=40';
