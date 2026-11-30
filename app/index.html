@@ -2,7 +2,7 @@
 <html lang="ru" data-pal="graphite" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-3PBlQ1dpAm7nD759oMMB2p3//dGU2tn5etW2g70Z6wA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org 'sha256-pCU4T8WgKnW/R8rIG6LrXYiJ30U6XmkC6hG7TdacBMg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dwzdylyalwmfmjzhmmjy.supabase.co; connect-src https://dwzdylyalwmfmjzhmmjy.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ADL Cargo — приложение</title>
 <meta name="robots" content="noindex">
@@ -84,6 +84,8 @@ html[data-theme=dark] .btn.danger{color:#FFB4AB;border-color:#FFB4AB}
 .vb{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:9px;font-size:14px;font-weight:500;background:transparent;border:1px solid var(--line)}
 .vb[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .vb.dim{opacity:.5}
+.vb.vh{flex-direction:column;align-items:flex-start;justify-content:center;padding:5px 12px;line-height:1.2}.vb.vh small{font-size:11.5px;font-weight:400;opacity:.7}
+.cat{font-size:12px;color:var(--mut,inherit);opacity:.75;margin:12px 0 6px}
 .filters{margin-bottom:14px}
 .modebar{margin-bottom:12px}
 
@@ -326,6 +328,8 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     lbl_weight: ['Вес груза, кг (необязательно)', 'Yuk og\u2018irligi, kg (ixtiyoriy)'], ph_weight: ['Например, 250', 'Masalan, 250'],
     lbl_vehicle: ['Какая машина нужна', 'Qanday mashina kerak'], refine: ['Уточнить для «{0}» (необязательно):', '«{0}» uchun aniqlashtiring (ixtiyoriy):'],
     fit_hint: ['Для {0} подойдут: {1}.', '{0} uchun mos keladi: {1}.'], fit_more: [' и другие', ' va boshqalar'],
+    lbl_body: ['Кузов (необязательно)', 'Kuzov (ixtiyoriy)'], body_any: ['Любой', 'Farqi yo\u2018q'], body_for: ['Кузов для «{0}» (необязательно)', '«{0}» uchun kuzov (ixtiyoriy)'],
+    cat_light: ['Лёгкие', 'Yengil'], cat_medium: ['Средние', 'O\u2018rta'], cat_heavy: ['Тяжёлые', 'Og\u2018ir'], cat_special: ['Спецтехника и другое', 'Maxsus texnika va boshqa'],
     fit_none: ['Вес больше грузоподъёмности любой машины в списке.', 'Og\u2018irlik ro\u2018yxatdagi har qanday mashinaning yuk ko\u2018tarish qobiliyatidan katta.'],
     photos_lbl: ['Фото груза (необязательно)', 'Yuk surati (ixtiyoriy)'], photos_add: ['Добавить фото', 'Surat qo\u2018shish'], remove_photo: ['Убрать фото', 'Suratni olib tashlash'],
     photos_hint: ['До 5 фото. Мы сами уменьшим их до нужного размера.', '5 tagacha surat. Hajmini o\u2018zimiz kichraytiramiz.'],
@@ -502,7 +506,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
 
   /* ---------- State ---------- */
   var session = null, profile = null;
-  var types = [], typeMap = {}, ptypes = {}, regionsCache = null;
+  var types = [], typeMap = {}, ptypes = {}, regionsCache = null, bodies = [], bodyMap = {};
   var feedAll = null, feedMe = null, group = 'all';
   var feedMode = null, feedModeSet = false;   // 'me' | 'all' inside the driver feed
   var vehicles = [], routes = [];
@@ -724,11 +728,34 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   function kids(code) { return types.filter(function (x) { return x.parent_code === code; }); }
   function vLabel(code) { var x = typeMap[code]; if (!x) return code; return x.parent_code && typeMap[x.parent_code] ? tname(typeMap[x.parent_code]) + ' ' + tname(x) : tname(x); }
   function vGroup(code) { var x = typeMap[code]; return x && x.parent_code ? x.parent_code : code; }
+  /* body (tent, board, van, reefer, isotherm): optional, only for types with allows_body */
+  function indexBodies() { bodyMap = {}; bodies.forEach(function (x) { bodyMap[x.code] = x; }); }
+  function allowsBody(code) { var x = typeMap[code]; return !!(x && x.allows_body); }
+  function bname(code) { var x = bodyMap[code]; return x ? tname(x) : ''; }
+  function vbLabel(type, body) { return vLabel(type) + (body && allowsBody(type) && bodyMap[body] ? ' · ' + bname(body) : ''); }
+  function thint(x) { return lang === 'uz' ? (x.hint_uz || x.hint_ru || '') : (x.hint_ru || ''); }
+  var CATS = ['light', 'medium', 'heavy', 'special'];
+  function byCat() { var g = CATS.map(function (c) { return [c, tops().filter(function (x) { return (x.category || 'special') === c; })]; }); return g.filter(function (x) { return x[1].length; }); }
+  /* a vehicle-type chip: name plus a small tonnage hint */
+  function vChip(x, pressed, dim) {
+    var b = el('button', 'vb vh' + (dim ? ' dim' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(!!pressed));
+    b.appendChild(el('span', null, tname(x))); var h = thint(x); if (h) b.appendChild(el('small', null, h));
+    return b;
+  }
+  /* body chips: '' = any */
+  function bodyChips(cur, onPick) {
+    var c = el('div', 'chips'); c.style.marginTop = '8px';
+    [{ code: '', name: t('body_any') }].concat(bodies.map(function (x) { return { code: x.code, name: tname(x) }; })).forEach(function (it) {
+      var b = el('button', 'vb', it.name); b.type = 'button'; b.setAttribute('aria-pressed', String((cur || '') === it.code));
+      b.addEventListener('click', function () { onPick(it.code); }); c.appendChild(b);
+    });
+    return c;
+  }
   /* Tashkent (id 13) is stored with type 'region' so it sits in the region lists, but people know it as a city */
   function placeTypeLabel(code, id) { if (id === 13) return lang === 'uz' ? 'Shahar' : 'Город'; var x = ptypes[code]; return x ? (lang === 'uz' ? (x.name_uz || x.name_ru) : x.name_ru) : ''; }
 
   /* ---------- Listing pieces ---------- */
-  var LISTING_SELECT = 'id,author_id,from_place_id,to_place_id,description,weight_kg,price_amount,exclusive_vehicle,route_type,status,close_reason,created_at,expires_at,contact_count,date_from,date_to,' +
+  var LISTING_SELECT = 'id,author_id,from_place_id,to_place_id,description,weight_kg,price_amount,exclusive_vehicle,route_type,status,close_reason,created_at,expires_at,contact_count,date_from,date_to,body_code,' +
     'from:places!listings_from_place_id_fkey(name_ru,name_uz_latn),to:places!listings_to_place_id_fkey(name_ru,name_uz_latn),listing_vehicle_types(vehicle_type),listing_photos(path,position)';
   function routeText(l) { return l.route_type === 'intracity' ? pname(l.from) : pname(l.from) + ' → ' + pname(l.to); }
   function routeNode(l) {
@@ -743,6 +770,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     var c = el('div', 'chips');
     if (l.exclusive_vehicle) { var v = el('span', 'pl vp'); v.appendChild(icon(P.crown, 13)); v.appendChild(document.createTextNode(t('vip'))); c.appendChild(v); }
     (l.listing_vehicle_types || []).forEach(function (x) { c.appendChild(el('span', 'vt', vLabel(x.vehicle_type))); });
+    if (l.body_code && bodyMap[l.body_code]) c.appendChild(el('span', 'vt', bname(l.body_code)));
     if (l.date_from && l.date_to) c.appendChild(el('span', 'vt', datesLabel(l.date_from, l.date_to)));
     return c;
   }
@@ -770,9 +798,9 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   function fitsDriver(l) {
     if (!vehicles.length) return true;
     return (l.listing_vehicle_types || []).some(function (x) {
-      var g = vGroup(x.vehicle_type);
       return vehicles.some(function (v) {
-        if (vGroup(v.vehicle_type) !== g) return false;
+        if (v.vehicle_type !== x.vehicle_type) return false;
+        if (l.body_code && v.body_code && allowsBody(x.vehicle_type) && l.body_code !== v.body_code) return false;
         var cap = v.capacity_kg != null ? Number(v.capacity_kg) : (typeMap[v.vehicle_type] && typeMap[v.vehicle_type].max_weight_kg != null ? Number(typeMap[v.vehicle_type].max_weight_kg) : null);
         return cap == null || l.weight_kg == null || Number(l.weight_kg) <= cap;
       });
@@ -781,7 +809,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   function loadDriver() {
     if (!session) return Promise.resolve();
     return Promise.all([
-      rest('driver_vehicles?select=id,plate_number,vehicle_type,brand,capacity_kg,is_primary&order=id'),
+      rest('driver_vehicles?select=id,plate_number,vehicle_type,body_code,brand,capacity_kg,is_primary&order=id'),
       rest('driver_routes?select=id,name,both_ways,any_destination,is_active,is_public,vehicle_id,date_from,date_to,archived_at,driver_route_points(position,place:places(name_ru,name_uz_latn))&order=id')
     ]).then(function (res) {
       vehicles = res[0] || [];
@@ -1105,30 +1133,24 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     return wrap;
   }
 
-  /* Vehicle chips for a listing: multi-select with optional subtypes */
+  /* Vehicle chips for a listing: multi-select by category, then an optional body */
   function vehicleBlock() {
     var box = el('div'); var w = parseFloat(form.weight);
-    var chips = el('div', 'chips');
-    tops().forEach(function (x) {
-      var b = el('button', 'vb' + (w > 0 && x.max_weight_kg < w ? ' dim' : ''), tname(x)); b.type = 'button'; b.setAttribute('aria-pressed', String(!!form.codes[x.code]));
-      b.addEventListener('click', function () {
-        if (form.codes[x.code]) { delete form.codes[x.code]; kids(x.code).forEach(function (k) { delete form.codes[k.code]; }); } else form.codes[x.code] = true;
-        redraw();
+    byCat().forEach(function (g) {
+      box.appendChild(el('div', 'cat', t('cat_' + g[0])));
+      var chips = el('div', 'chips');
+      g[1].forEach(function (x) {
+        var b = vChip(x, form.codes[x.code], w > 0 && x.max_weight_kg < w);
+        b.addEventListener('click', function () { if (form.codes[x.code]) delete form.codes[x.code]; else form.codes[x.code] = true; redraw(); });
+        chips.appendChild(b);
       });
-      chips.appendChild(b);
+      box.appendChild(chips);
     });
-    box.appendChild(chips);
-    tops().forEach(function (x) {
-      var ks = kids(x.code); if (!form.codes[x.code] || !ks.length) return;
-      box.appendChild(el('div', 'hint', t('refine', tname(x))));
-      var kc = el('div', 'chips'); kc.style.marginTop = '8px';
-      ks.forEach(function (k) {
-        var b = el('button', 'vb', tname(k)); b.type = 'button'; b.setAttribute('aria-pressed', String(!!form.codes[k.code]));
-        b.addEventListener('click', function () { if (form.codes[k.code]) delete form.codes[k.code]; else form.codes[k.code] = true; redraw(); });
-        kc.appendChild(b);
-      });
-      box.appendChild(kc);
-    });
+    var withBody = chosenCodes().filter(allowsBody);
+    if (withBody.length && bodies.length) {
+      box.appendChild(el('div', 'cat', withBody.length === 1 ? t('body_for', tname(typeMap[withBody[0]])) : t('lbl_body')));
+      box.appendChild(bodyChips(form.body, function (c) { form.body = c; redraw(); }));
+    }
     if (w > 0) {
       var fit = tops().filter(function (x) { return x.max_weight_kg >= w; });
       box.appendChild(el('div', 'hint', fit.length ? t('fit_hint', fmtKg(w), fit.slice(0, 4).map(tname).join(', ') + (fit.length > 4 ? t('fit_more') : '')) : t('fit_none')));
@@ -1136,15 +1158,8 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     function redraw() { var parent = box.parentNode; var nb = vehicleBlock(); if (parent) parent.replaceChild(nb, box); }
     return box;
   }
-  function chosenCodes() {
-    var out = [];
-    tops().forEach(function (x) {
-      if (!form.codes[x.code]) return;
-      var picked = kids(x.code).filter(function (k) { return form.codes[k.code]; });
-      if (picked.length) picked.forEach(function (k) { out.push(k.code); }); else out.push(x.code);
-    });
-    return out;
-  }
+  function chosenCodes() { return tops().filter(function (x) { return form.codes[x.code]; }).map(function (x) { return x.code; }); }
+  function chosenBody() { return form.body && chosenCodes().some(allowsBody) ? form.body : null; }
   function photoBlock() {
     var box = el('div');
     box.appendChild(el('label', 'l', t('photos_lbl')));
@@ -1225,7 +1240,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   var sessionSeed = uuid();
   function newForm() {
     if (form && form.photos) form.photos.forEach(function (p) { URL.revokeObjectURL(p.url); });
-    return { route: 'intercity', from: null, to: null, codes: {}, excl: false, weight: '', price: '', desc: '', extra: [], photos: [], df: '', dt: '', busy: false };
+    return { route: 'intercity', from: null, to: null, codes: {}, body: '', excl: false, weight: '', price: '', desc: '', extra: [], photos: [], df: '', dt: '', busy: false };
   }
   function renderCreate() {
     var body = $('createBody'); body.textContent = '';
@@ -1329,7 +1344,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
             p_from_place: form.from.id, p_to_place: form.route === 'intracity' ? form.from.id : form.to.id,
             p_vehicle_types: codes, p_description: form.desc.trim() || null, p_weight_kg: wt, p_price_amount: pc,
             p_exclusive: form.excl, p_route_type: form.route, p_photo_paths: uploaded, p_extra_phones: extras,
-            p_date_from: form.df || null, p_date_to: form.dt || null
+            p_date_from: form.df || null, p_date_to: form.dt || null, p_body_code: chosenBody()
           }).catch(function (e) { dropPhotos(uploaded); throw e; });
         })
         .then(function () { form = newForm(); toast(t('published')); feedAll = null; mineRows = null; show('mine'); })
@@ -1381,7 +1396,8 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     form.route = l.route_type === 'intracity' ? 'intracity' : 'intercity';
     if (l.from_place_id && l.from) form.from = { id: l.from_place_id, name: pname(l.from) };
     if (form.route === 'intercity' && l.to_place_id && l.to) form.to = { id: l.to_place_id, name: pname(l.to) };
-    (l.listing_vehicle_types || []).forEach(function (v) { form.codes[v.vehicle_type] = true; });
+    (l.listing_vehicle_types || []).forEach(function (v) { if (typeMap[v.vehicle_type]) form.codes[v.vehicle_type] = true; });
+    form.body = l.body_code || '';
     form.excl = !!l.exclusive_vehicle;
     form.weight = l.weight_kg != null ? String(Number(l.weight_kg)) : '';
     form.price = l.price_amount != null ? String(Number(l.price_amount)) : '';
@@ -1456,13 +1472,13 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
 
     var vh = el('div', 'sec-h'); vh.appendChild(el('h2', null, t('my_vehicles')));
     var vb = el('button', 'btn sec sm', showVForm ? t('cancel') : t('add_vehicle')); vb.type = 'button';
-    vb.addEventListener('click', function () { showVForm = !showVForm; vform = { top: null, kid: null, plate: '', brand: '', cap: '' }; renderFleet(); });
+    vb.addEventListener('click', function () { showVForm = !showVForm; vform = { top: null, body: '', plate: '', brand: '', cap: '' }; renderFleet(); });
     vh.appendChild(vb); body.appendChild(vh);
     if (showVForm) body.appendChild(vehicleForm());
     if (!vehicles.length && !showVForm) body.appendChild(el('div', 'state', t('no_vehicles')));
     vehicles.forEach(function (v) {
       var it = el('div', 'item'); var row = el('div', 'row');
-      row.appendChild(el('span', 't', vLabel(v.vehicle_type) + (v.plate_number ? ' · ' + v.plate_number : '')));
+      row.appendChild(el('span', 't', vbLabel(v.vehicle_type, v.body_code) + (v.plate_number ? ' · ' + v.plate_number : '')));
       var d = el('button', 'btn sec sm danger', t('del')); d.type = 'button';
       d.addEventListener('click', function () { d.disabled = true; remove('driver_vehicles?id=eq.' + encodeURIComponent(v.id)).then(function () { toast(t('deleted')); return refreshDriverFeed(); }).then(renderFleet).catch(function (e) { d.disabled = false; toast(friendly(e.message)); }); });
       row.appendChild(d); it.appendChild(row);
@@ -1498,24 +1514,24 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   /* vehicle fields (type, plate, brand, capacity) bound to vf; used by the vehicle form and the ad form */
   function vehicleFields(p, vf) {
     p.appendChild(el('label', 'l', t('lbl_vtype')));
-    var chips = el('div', 'chips'); p.appendChild(chips);
+    var chips = el('div'); p.appendChild(chips);
     var kidsBox = el('div');
     function drawKids() {
       kidsBox.textContent = '';
-      if (!vf.top) return;
-      var ks = kids(vf.top); if (!ks.length) return;
-      var kc = el('div', 'chips'); kc.style.marginTop = '8px';
-      ks.forEach(function (k) {
-        var b = el('button', 'vb', tname(k)); b.type = 'button'; b.setAttribute('aria-pressed', String(vf.kid === k.code));
-        b.addEventListener('click', function () { vf.kid = vf.kid === k.code ? null : k.code; drawKids(); }); kc.appendChild(b);
-      });
-      kidsBox.appendChild(kc);
+      if (!vf.top || !allowsBody(vf.top) || !bodies.length) return;
+      kidsBox.appendChild(el('label', 'l', t('lbl_body')));
+      kidsBox.appendChild(bodyChips(vf.body, function (c) { vf.body = c; drawKids(); }));
     }
     function drawTops() {
       chips.textContent = '';
-      tops().forEach(function (x) {
-        var b = el('button', 'vb', tname(x)); b.type = 'button'; b.setAttribute('aria-pressed', String(vf.top === x.code));
-        b.addEventListener('click', function () { vf.top = x.code; vf.kid = null; drawTops(); drawKids(); }); chips.appendChild(b);
+      byCat().forEach(function (g) {
+        chips.appendChild(el('div', 'cat', t('cat_' + g[0])));
+        var c = el('div', 'chips');
+        g[1].forEach(function (x) {
+          var b = vChip(x, vf.top === x.code);
+          b.addEventListener('click', function () { vf.top = x.code; vf.body = ''; drawTops(); drawKids(); }); c.appendChild(b);
+        });
+        chips.appendChild(c);
       });
     }
     drawTops(); p.appendChild(kidsBox);
@@ -1533,7 +1549,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     if (!vf.top) return { err: t('e_vtype') };
     var plate = plateNorm(vf.plate) || null; if (plate && !/^[A-Z0-9]{5,10}$/.test(plate)) return { err: t('f_plate') };
     var cap = vf.cap === '' ? null : Number(vf.cap); if (cap !== null && !(cap > 0)) return { err: t('e_weight') };
-    return { row: { driver_id: session.user_id, plate_number: plate, vehicle_type: vf.kid || vf.top, brand: vf.brand.trim() || null, capacity_kg: cap } };
+    return { row: { driver_id: session.user_id, plate_number: plate, vehicle_type: vf.top, body_code: allowsBody(vf.top) ? (vf.body || null) : null, brand: vf.brand.trim() || null, capacity_kg: cap } };
   }
   function vehicleForm() {
     var p = el('div', 'panel');
@@ -1607,7 +1623,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
       function drawV() {
         vc.textContent = '';
         vehicles.forEach(function (v) {
-          var b = el('button', 'vb', vLabel(v.vehicle_type) + (v.plate_number ? ' · ' + v.plate_number : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(pf.veh === v.id));
+          var b = el('button', 'vb', vbLabel(v.vehicle_type, v.body_code) + (v.plate_number ? ' · ' + v.plate_number : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(pf.veh === v.id));
           b.addEventListener('click', function () { pf.veh = v.id; drawV(); }); vc.appendChild(b);
         });
       }
@@ -1657,7 +1673,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   /* ---------- One form: place an ad (vehicle + route + dates + consent) ---------- */
   var MAX_MIDS = 3;
   function openAd() {
-    var ad = { veh: vehicles.length ? vehicles[0].id : 'new', vf: { top: null, kid: null, plate: '', brand: '', cap: '' }, from: null, to: null, mids: [], both: true, df: '', dt: '', ok: false };
+    var ad = { veh: vehicles.length ? vehicles[0].id : 'new', vf: { top: null, body: '', plate: '', brand: '', cap: '' }, from: null, to: null, mids: [], both: true, df: '', dt: '', ok: false };
     openDlg(function (body) {
       dlgHead(body, el('h3', null, t('ad_h')));
       body.appendChild(el('p', 'hint', t('pub_sub')));
@@ -1668,7 +1684,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
         vwrap.textContent = '';
         var chips = el('div', 'chips');
         vehicles.forEach(function (v) {
-          var b = el('button', 'vb', vLabel(v.vehicle_type) + (v.plate_number ? ' · ' + v.plate_number : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(ad.veh === v.id));
+          var b = el('button', 'vb', vbLabel(v.vehicle_type, v.body_code) + (v.plate_number ? ' · ' + v.plate_number : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(ad.veh === v.id));
           b.addEventListener('click', function () { ad.veh = v.id; drawVeh(); }); chips.appendChild(b);
         });
         if (vehicles.length) {
@@ -1778,7 +1794,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   }
 
   /* ---------- Registration: the bot has taken language, phone and name; role, vehicle and routes are chosen here ---------- */
-  var reg = { step: null, driver: false, sel: {}, routes: [], kind: 'pair', both: true, rf: { from: null, to: null }, busy: false };
+  var reg = { step: null, driver: false, sel: {}, body: {}, routes: [], kind: 'pair', both: true, rf: { from: null, to: null }, busy: false };
   function needReg() { return !!(inTg && session && profile && hasContact() && !profile.onboarded_at); }
   function regUrlRole() { try { return new URLSearchParams(location.search).get('reg'); } catch (e) { return null; } }
   function regRouteText(r) {
@@ -1801,6 +1817,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     var args = driver
       ? { p_is_driver: true,
           p_vehicle_types: Object.keys(reg.sel).map(function (k) { return reg.sel[k]; }),
+          p_bodies: Object.keys(reg.body).reduce(function (o, k) { if (reg.sel[k] && reg.body[k] && allowsBody(k)) o[k] = reg.body[k]; return o; }, {}),
           p_routes: reg.routes.map(function (r) { return { kind: r.kind, from: r.from.id, to: r.kind === 'pair' ? r.to.id : null, both_ways: r.both }; }) }
       : { p_is_driver: false };
     rpc('complete_onboarding', args).then(function () {
@@ -1835,22 +1852,21 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
     }
     if (reg.step === 'veh') {
       sub.textContent = t('reg_veh_h') + '. ' + t('reg_veh_s');
-      var p = el('div', 'panel'); var chips = el('div', 'chips'); p.appendChild(chips);
-      tops().forEach(function (x) {
-        var b = el('button', 'vb', tname(x)); b.type = 'button'; b.setAttribute('aria-pressed', String(!!reg.sel[x.code]));
-        b.addEventListener('click', function () { if (reg.sel[x.code]) delete reg.sel[x.code]; else reg.sel[x.code] = x.code; renderReg(); });
-        chips.appendChild(b);
+      var p = el('div', 'panel');
+      byCat().forEach(function (g) {
+        p.appendChild(el('div', 'cat', t('cat_' + g[0])));
+        var chips = el('div', 'chips'); p.appendChild(chips);
+        g[1].forEach(function (x) {
+          var b = vChip(x, reg.sel[x.code]);
+          b.addEventListener('click', function () { if (reg.sel[x.code]) { delete reg.sel[x.code]; delete reg.body[x.code]; } else reg.sel[x.code] = x.code; renderReg(); });
+          chips.appendChild(b);
+        });
       });
       tops().forEach(function (x) {
-        var ks = kids(x.code); if (!reg.sel[x.code] || !ks.length) return;
-        var row = el('div'); row.style.marginTop = '12px'; row.appendChild(el('label', 'l', tname(x)));
-        var kc = el('div', 'chips');
-        ks.forEach(function (k) {
-          var kb = el('button', 'vb', tname(k)); kb.type = 'button'; kb.setAttribute('aria-pressed', String(reg.sel[x.code] === k.code));
-          kb.addEventListener('click', function () { reg.sel[x.code] = reg.sel[x.code] === k.code ? x.code : k.code; renderReg(); });
-          kc.appendChild(kb);
-        });
-        row.appendChild(kc); p.appendChild(row);
+        if (!reg.sel[x.code] || !allowsBody(x.code) || !bodies.length) return;
+        var row = el('div'); row.style.marginTop = '12px'; row.appendChild(el('label', 'l', t('body_for', tname(x))));
+        row.appendChild(bodyChips(reg.body[x.code], function (c) { reg.body[x.code] = c; renderReg(); }));
+        p.appendChild(row);
       });
       var err = el('div', 'err'); err.hidden = true; p.appendChild(err);
       var nx = el('button', 'btn pri block', t('reg_next')); nx.type = 'button'; nx.style.marginTop = '16px';
@@ -2115,6 +2131,7 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   /* reference lists (vehicle and place types) from the last visit render at once */
   var stc = lsGet('adlcargo-static');
   if (stc && Array.isArray(stc.types)) { types = stc.types; indexTypes(); }
+  if (stc && Array.isArray(stc.bodies)) { bodies = stc.bodies; indexBodies(); }
   if (stc && stc.ptypes) ptypes = stc.ptypes;
   /* signed in less than an hour ago on this phone: reuse the session and show the last data right away */
   var fromCache = false;
@@ -2133,10 +2150,12 @@ dialog#pickDlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;bo
   }
   applyStatic(); renderModeSw(); renderFilters();
   show(uiMode === 'driver' ? 'feed' : 'create');
-  rest('vehicle_types?select=code,name_ru,name_uz,max_weight_kg,parent_code,sort_order&is_active=eq.true&order=sort_order')
-    .then(function (rows) { types = rows; indexTypes(); lsSet('adlcargo-static', { types: types, ptypes: ptypes }); renderFilters(); renderFeed(); if (current === 'create') renderCreate(); if (current === 'fleet') renderFleet(); })
+  Promise.all([
+    rest('vehicle_types?select=code,name_ru,name_uz,hint_ru,hint_uz,category,allows_body,max_weight_kg,parent_code,sort_order&is_active=eq.true&order=sort_order'),
+    rest('vehicle_bodies?select=code,name_ru,name_uz&is_active=eq.true&order=sort_order').catch(function () { return bodies; })
+  ]).then(function (r) { types = r[0]; bodies = r[1] || []; indexTypes(); indexBodies(); lsSet('adlcargo-static', { types: types, ptypes: ptypes, bodies: bodies }); renderFilters(); renderFeed(); if (current === 'create') renderCreate(); if (current === 'fleet') renderFleet(); })
     .catch(function () {});
-  rest('place_types?select=code,name_ru,name_uz').then(function (rows) { rows.forEach(function (x) { ptypes[x.code] = x; }); lsSet('adlcargo-static', { types: types, ptypes: ptypes }); }).catch(function () {});
+  rest('place_types?select=code,name_ru,name_uz').then(function (rows) { rows.forEach(function (x) { ptypes[x.code] = x; }); lsSet('adlcargo-static', { types: types, ptypes: ptypes, bodies: bodies }); }).catch(function () {});
 
   if (inTg) {
     (fresh(session) ? Promise.resolve(session) : login()).then(function () {
